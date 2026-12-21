@@ -7,9 +7,10 @@ on:
         description: 'Pilih Versi OS / Game Environment'
         required: true
         type: choice
-        default: 'macos-15'
+        default: 'game-roblox-mac'
         options:
           - windows-latest
+          - windows-winrust
           - windows-2025
           - windows-2022
           - tiny11
@@ -23,6 +24,8 @@ on:
           - macos-26
           - macos-15-intel
           - macos-latest
+          - game-roblox-mac
+          - game-cxw-26.3
           - minecraft-1.21.11
           - minecraft-1.21.10
           - minecraft-1.21.9
@@ -53,18 +56,18 @@ on:
 
 jobs:
   deploy-workspace:
-    runs-on: ${{ ((github.event.inputs.osChoice || 'macos-15') == 'tiny11' && 'ubuntu-22.04') || (((github.event.inputs.osChoice || 'macos-15') == 'ubuntu-xfce' || (github.event.inputs.osChoice || 'macos-15') == 'ubuntu-lxqt' || (github.event.inputs.osChoice || 'macos-15') == 'ubuntu-mate' || startsWith(github.event.inputs.osChoice || 'macos-15', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'macos-15', 'game-')) && 'ubuntu-24.04') || (github.event.inputs.osChoice || 'macos-15') }}
+    runs-on: ${{ ((github.event.inputs.osChoice || 'game-roblox-mac') == 'tiny11' && 'ubuntu-22.04') || ((github.event.inputs.osChoice || 'game-roblox-mac') == 'windows-winrust' && 'windows-latest') || (startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'game-roblox') && 'macos-26') || (((github.event.inputs.osChoice || 'game-roblox-mac') == 'ubuntu-xfce' || (github.event.inputs.osChoice || 'game-roblox-mac') == 'ubuntu-lxqt' || (github.event.inputs.osChoice || 'game-roblox-mac') == 'ubuntu-mate' || startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'game-')) && 'ubuntu-24.04') || (github.event.inputs.osChoice || 'game-roblox-mac') }}
     timeout-minutes: 360
 
     steps:
       - name: Menghubungkan ke ThyoCloud Service (Windows)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'macos-15', 'windows') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'windows') }}
         shell: pwsh
         env:
           USER: ${{ github.event.inputs.customUsername || 'BOSSJAYDEN' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'macos-15' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'game-roblox-mac' }}
           TIMEOUT_MIN: '360'
         run: |
           if (-not [string]::IsNullOrWhiteSpace($env:PASS)) { Write-Host "::add-mask::$env:PASS" }
@@ -98,13 +101,13 @@ jobs:
           }
 
       - name: Menghubungkan ke ThyoCloud Service (Linux / Ubuntu GUI / Tiny11 / Games)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'macos-15', 'ubuntu') || (github.event.inputs.osChoice || 'macos-15') == 'tiny11' || startsWith(github.event.inputs.osChoice || 'macos-15', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'macos-15', 'game-') }}
+        if: ${{ !startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'game-roblox') && (startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'ubuntu') || (github.event.inputs.osChoice || 'game-roblox-mac') == 'tiny11' || startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'game-')) }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'BOSSJAYDEN' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'macos-15' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'game-roblox-mac' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
@@ -128,14 +131,14 @@ jobs:
             exit 1
           fi
 
-      - name: Menghubungkan ke ThyoCloud Service (macOS VNC)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'macos-15', 'macos') }}
+      - name: Menghubungkan ke ThyoCloud Service (macOS VNC / Roblox macOS)
+        if: ${{ startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'macos') || startsWith(github.event.inputs.osChoice || 'game-roblox-mac', 'game-roblox') }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'BOSSJAYDEN' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'macos-15' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'game-roblox-mac' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
